@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,14 +28,19 @@ jobs:
       - name: Extract source
         run: |
           mkdir project
-          unzip -q AutoMilk-1.21.11-source.zip -d project
+          unzip -q AutoMilk-1.1.0-source.zip -d project
+
+      - name: Detect project folder
+        run: |
+          find project -name build.gradle -o -name build.gradle.kts
 
       - name: Build mod
-        working-directory: project/AutoMilk-1.21.11
-        run: gradle build
+        run: |
+          cd "$(dirname "$(find project -name build.gradle -o -name build.gradle.kts | head -n 1)")"
+          gradle build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: AutoMilk-JAR
-          path: project/AutoMilk-1.21.11/build/libs/*.jar
+          name: AutoMilk-1.21.11
+          path: project/**/build/libs/*.jar
